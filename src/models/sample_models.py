@@ -1,14 +1,10 @@
-from sqlalchemy import Column, UUID, String
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+import os
 
-from src.utils.db_utils import Base
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/library_db"
+)
 
-
-class SampleModel(Base):
-    __tablename__ = "sample_model"
-
-    id: Column = Column(UUID, primary_key=True)
-    name: Column = Column(String, nullable=False)
-    description: Column = Column(String, nullable=True)
-
-    def __repr__(self):
-        return f"<SampleModel(id={self.id}, name={self.name}, description={self.description})>"
+engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

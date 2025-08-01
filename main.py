@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from src.api.main_router import router as main_router
+from src.api.main_router import router
 
 app = FastAPI()
-app.include_router(main_router)
+app.include_router(router)

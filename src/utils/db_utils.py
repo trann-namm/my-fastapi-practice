@@ -1,26 +1,16 @@
-from typing import AsyncGenerator
+import os
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from dotenv import load_dotenv
 
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
-from sqlalchemy.orm import declarative_base, sessionmaker
-from settings import POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB
+load_dotenv()
 
-Base = declarative_base()
+DB_USER = os.getenv("POSTGRES_USER")
+DB_PASS = os.getenv("POSTGRES_PASSWORD")
+DB_NAME = os.getenv("POSTGRES_DB")
+DB_HOST = os.getenv("DB_HOST", "localhost")  # add this line if needed
 
+DATABASE_URL = f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}:5432/{DB_NAME}"
 
-def get_database_url() -> str:
-    """
-    Construct the database URL for SQLAlchemy.
-    """
-    return f"postgresql+psycopg://{POSTGRES_USER}:{POSTGRES_PASSWORD}@localhost:5432/{POSTGRES_DB}"
-
-
-engine = create_async_engine(get_database_url())
-session_factory = async_sessionmaker(bind=engine, expire_on_commit=False)
-
-
-async def create_database_session() -> AsyncGenerator[AsyncSession, None]:
-    """
-    Create a new database session.
-    """
-    async with session_factory() as session:
-        yield session
+engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
